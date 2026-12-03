@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Daniels Freizeitpark</title>
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -25,7 +25,7 @@
     <div id="hideV" class="hidden"><span>Versteckt … (E = raus)</span></div>
     <div id="joy"><div id="knob"></div></div>
     <div id="tBtns">
-      <button id="tRun">🏃</button><button id="tE">E</button><button id="tF">🔦</button><button id="tC">🧎</button><button id="tM">🗺️</button><button id="tP">⏸</button>
+      <button id="tRun">🏃</button><button id="tE">E</button><button id="tF">🔦</button><button id="tC">🧎</button><button id="tM">🗺️</button><button id="tP">⏸</button><button id="tV">👁️</button>
     </div>
     <div id="map" class="hidden"><canvas id="mapC"></canvas><button id="mapClose">✕</button></div>
   </div>
@@ -37,9 +37,19 @@
     <div id="diffs"><button class="dBtn" data-d="0">Leicht</button><button class="dBtn" data-d="1">Normal</button><button class="dBtn" data-d="2">Albtraum</button></div>
     <button id="contBtn" class="big hidden">▶ Fortsetzen</button>
     <button id="newBtn" class="big alt">Neues Spiel</button>
+    <div id="mRow"><button id="charBtn" class="big alt">👕 Charakter</button><button id="shopBtn" class="big alt">🔦 Taschenlampen</button><span id="advSlot"></span></div>
+    <div id="coinsM">🪙 0</div>
     <div id="best"></div>
-    <div class="help desktop-only"><b>WASD</b> laufen · <b>Shift</b> rennen · <b>C</b> ducken · <b>F</b> Taschenlampe · <b>E</b> benutzen/verstecken · <b>M</b> Karte · <b>Esc</b> Pause</div>
+    <div class="help desktop-only"><b>WASD</b> laufen · <b>Shift</b> rennen · <b>C</b> ducken · <b>F</b> Taschenlampe · <b>E</b> benutzen/verstecken · <b>M</b> Karte · <b>V</b> Ansicht · <b>Esc</b> Pause</div>
     <div class="help touch-only">Links ziehen = laufen · rechts ziehen = umschauen · Knöpfe rechts</div>
+  </div>
+
+  <div id="shop" class="panel hidden">
+    <h2>🔦 Taschenlampen</h2>
+    <div id="shopCoins">🪙 0</div>
+    <p class="sub">Münzen bekommst du für Plüschtiere (+10), Sicherungen (+25) und jede Flucht (+250).</p>
+    <div id="shopList"></div>
+    <button id="shopClose" class="big">Zurück</button>
   </div>
 
   <div id="pause" class="panel hidden">
@@ -61,12 +71,16 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="js/core.js?v=1"></script>
-  <script src="js/monsters.js?v=1"></script>
-  <script src="js/richmon.js?v=1"></script>
-  <script src="js/chars.js?v=1"></script>
-  <script src="js/world.js?v=1"></script>
-  <script src="js/ai.js?v=1"></script>
-  <script src="js/game.js?v=1"></script>
+  <script src="js/charpack.js?v=2"></script>
+  <script src="js/core.js?v=2"></script>
+  <script src="js/monsters.js?v=2"></script>
+  <script src="js/richmon.js?v=2"></script>
+  <script src="js/chars.js?v=2"></script>
+  <script src="js/world.js?v=2"></script>
+  <script src="js/look.js?v=2"></script>
+  <script src="js/ai.js?v=2"></script>
+  <script src="js/game.js?v=2"></script>
+  <script src="advent-core.js?v=2"></script>
+  <script src="js/advent.js?v=2"></script>
 </body>
 </html>

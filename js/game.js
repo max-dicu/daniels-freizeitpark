@@ -20,9 +20,90 @@
 
   // ---------- Taschenlampe ----------
   const flash = new T.SpotLight('#fff1d0', 0, 42, 0.42, 0.55, 1.4);
-  flash.position.set(0.25, -0.2, 0); cam.add(flash); cam.add(flash.target); flash.target.position.set(0, -0.1, -5);
-  const torchM = F.grp(cam, 0.3, -0.3, -0.55); F.m(torchM, F.CYL, '#1a1a1a', 0, 0, 0, 0.028, 0.2, 0.028, Math.PI / 2 - 0.08); F.m(torchM, F.CYL, '#2a2a2a', 0, 0.008, -0.1, 0.038, 0.05, 0.038, Math.PI / 2 - 0.08);
+  flash.position.set(0.25, -0.2, -0.75); cam.add(flash); cam.add(flash.target); flash.target.position.set(0, -0.1, -5);
+  const torchM = F.grp(cam, 0, 0, 0);
   torchM.visible = false;
+  // ---------- Münzen + Extras (Shop / Adventskalender) ----------
+  const EK = 'daniels-park-extras';
+  const EX = Object.assign({ coins: 0, owned: [], lamp: '' }, (() => { try { return JSON.parse(localStorage.getItem(EK) || '{}'); } catch (e) { return {}; } })());
+  const exSave = () => { try { localStorage.setItem(EK, JSON.stringify(EX)); } catch (e) { /* */ } };
+  const LAMPS = { '': { c: '#fff1d0' }, blau: { c: '#9ad0ff', name: 'Eisblau', icon: '🔵', price: 100 }, lila: { c: '#c8a0ff', name: 'Geister-Lila', icon: '🟣', price: 200 }, gruen: { c: '#a0ffb0', name: 'Nachtsicht-Grün', icon: '🟢', price: 300 }, rot: { c: '#ff8a80', name: 'Blutrot', icon: '🔴', price: 400 },
+    xmas: { c: '#ff4040', name: 'Weihnachts-Taschenlampe', icon: '🎄', adv: true }, gold: { c: '#ffd870', name: 'Goldene Taschenlampe', icon: '✨', adv: true } };
+  G.EX = EX;
+  G.owns = (id) => EX.owned.includes(id);
+  G.addCoins = (n) => { EX.coins += n; exSave(); };
+  G.grant = (id) => { if (!EX.owned.includes(id)) EX.owned.push(id); exSave(); applyExtras(); };
+  G.equip = (id) => { if (LAMPS[id]) { EX.lamp = id; exSave(); } applyExtras(); };
+  G.equipped = () => EX.lamp;
+  G.LAMPS = LAMPS;
+  let xmasTree = null;
+  function applyExtras() {
+    if (G.owns('baum') && !xmasTree) {
+      const p = W.Dby.platz; xmasTree = F.grp(F.scene, p.x + 34, 0, p.z + 30);
+      for (let i = 0; i < 5; i++) F.m(xmasTree, F.CONE, F.mat('#0f3a1c'), 0, 3 + i * 2.6, 0, 5.2 - i * 0.9, 4, 5.2 - i * 0.9);
+      F.m(xmasTree, F.CYL, '#3a2414', 0, 1, 0, 0.6, 2, 0.6);
+      F.m(xmasTree, F.SPH, F.basic('#ffd840'), 0, 16.4, 0, 0.8);
+      const cols = ['#ff3030', '#ffd040', '#40b0ff', '#ffffff'];
+      for (let i = 0; i < 70; i++) { const y = 2.5 + Math.random() * 12.5, r = (5 - (y - 2.5) / 12.5 * 4.4) * 0.95, a = Math.random() * 6.3; F.m(xmasTree, F.SPH, F.basic(cols[i % 4]), Math.cos(a) * r, y, Math.sin(a) * r, 0.17); }
+      W.colBox(p.x + 34, p.z + 30, 3, 3, 8);
+      W.lightSpots.push({ x: p.x + 34, y: 6, z: p.z + 30, c: '#ffd080', i: 1.2 });
+    }
+    if (W.setLights) W.setLights(G.owns('lichter'));
+    G.snow = G.owns('schnee');
+  }
+  G.applyExtras = applyExtras;
+
+  // ---------- Eigener Charakter (alle Skins aus Viktors Apokalypse) ----------
+  const CHAR_KEY = 'daniels-park-char';
+  let rig = null;
+  G.tp = localStorage.getItem('daniels-park-tp') === '1';
+  const handG = F.grp(cam, 0.26, -0.3, -0.5); handG.visible = false;
+  function buildRig() {
+    if (rig) F.scene.remove(rig.root);
+    if (!window.CP) return;
+    const app = CP.load(CHAR_KEY);
+    rig = CP.build(app); rig.root.visible = false; F.scene.add(rig.root);
+    if (rig.hand) { const fl = F.grp(rig.hand, 0, -0.04, 0.06); F.m(fl, F.CYL, '#151515', 0, 0, 0, 0.035, 0.24, 0.035, Math.PI / 2); F.m(fl, F.CYL, '#2a2a2a', 0, 0, 0.13, 0.05, 0.06, 0.05, Math.PI / 2); rig.lens = F.m(fl, F.CYL, F.basic('#fff6d0'), 0, 0, 0.162, 0.042, 0.01, 0.042, Math.PI / 2); }
+    // Hand + Ärmel in der Ich-Sicht passend zum Charakter
+    while (handG.children.length) handG.remove(handG.children[0]);
+    const A2 = Object.assign({}, L_DEF(), app);
+    const sk = { baer: '#f4a6c8', viktor: '#c8c0b0', titan: '#c0161e', h_koloss: '#4aa83a', h_netz: '#14141c', h_walross: '#8a5a3a' }[app.special] || A2.skin || '#e3b48f';
+    const sl = { baer: '#f4a6c8', titan: '#c0161e', waechter: '#1a1a24', h_koloss: '#4aa83a', h_netz: '#14141c', richard: A2.skin, h_walross: '#8a5a3a' }[app.special] || A2.topColor || '#1e2f5a';
+    F.m(handG, F.BOX, F.mat(sl), 0.02, -0.02, 0.2, 0.13, 0.13, 0.34, -0.08, 0, 0);
+    F.m(handG, F.BOX, F.mat(sk), 0, 0, -0.02, 0.1, 0.09, 0.13);
+    for (let i = 0; i < 4; i++) F.m(handG, F.BOX, F.mat(sk), -0.045 + i * 0.03, 0.04, -0.06, 0.025, 0.06, 0.05);
+    F.m(handG, F.BOX, F.mat(sk), 0.055, 0.03, -0.02, 0.03, 0.035, 0.07);
+    const tl = F.grp(handG, 0, 0.035, -0.08);
+    F.m(tl, F.CYL, '#141414', 0, 0, 0, 0.03, 0.26, 0.03, Math.PI / 2 - 0.06);
+    for (let i = 0; i < 5; i++) F.m(tl, F.CYL, '#262626', 0, 0, 0.02 - i * 0.035, 0.033, 0.01, 0.033, Math.PI / 2 - 0.06);
+    F.m(tl, F.CYL, F.std('#5a5a60', { metalness: 0.8, roughness: 0.3 }), 0, 0.008, -0.15, 0.045, 0.07, 0.04, Math.PI / 2 - 0.06);
+    handG.lens = F.m(tl, F.CYL, F.basic('#fff6d0'), 0, 0.01, -0.19, 0.038, 0.01, 0.038, Math.PI / 2 - 0.06);
+  }
+  const L_DEF = () => (window.L && window.L.DEFAULT_CHAR) || {};
+  G.buildRig = buildRig;
+  G.toggleView = () => { G.tp = !G.tp; try { localStorage.setItem('daniels-park-tp', G.tp ? '1' : '0'); } catch (e) { /* */ } toast(G.tp ? '👁️ Third-Person (V)' : '👁️ Ego-Sicht (V)', 1.4); };
+  const _c = new T.Vector3();
+  function camBlocked(x, y, z) { for (const c of W.near(x, z)) if (c.on && x > c.x0 - 0.15 && x < c.x1 + 0.15 && z > c.z0 - 0.15 && z < c.z1 + 0.15 && y > c.y0 - 0.1 && y < c.y1 + 0.2) return true; return false; }
+  function tpCamera(dt) {
+    const hy = P.y + (P.crouch ? 1.15 : 1.6), cp = Math.cos(P.pitch), sp = Math.sin(P.pitch);
+    const D = 3.3, bx = Math.sin(P.yaw) * cp, bz = Math.cos(P.yaw) * cp, rx = Math.cos(P.yaw) * 0.55, rz = -Math.sin(P.yaw) * 0.55;
+    const tx = P.x + bx * D + rx, ty = hy - sp * D + 0.3, tz = P.z + bz * D + rz;
+    let k = 1; for (let i = 1; i <= 16; i++) { const f = i / 16; if (camBlocked(P.x + (tx - P.x) * f, hy + (ty - hy) * f, P.z + (tz - P.z) * f) || hy + (ty - hy) * f < 0.25) { k = Math.max(0, (i - 1.5) / 16); break; } }
+    _c.set(P.x + (tx - P.x) * k, hy + (ty - hy) * k, P.z + (tz - P.z) * k);
+    cam.position.copy(_c); cam.rotation.set(P.pitch, P.yaw, 0);
+  }
+  function animRig(dt, t) {
+    if (!rig) return;
+    const show = G.tp && !G.hidden && !G.dead;
+    rig.root.visible = show; if (!show) return;
+    rig.root.position.set(P.x, P.y, P.z); rig.root.rotation.y = P.yaw + Math.PI;
+    G.walkPh = (G.walkPh || 0) + dt * (G.mvSpd || 0) * 2.1;
+    CP.anim(rig, { mode: P.crouch ? 'crouch' : G.running ? 'run' : 'walk', phase: G.walkPh, speed: G.mvSpd > 0.1 ? 1 : 0.01 });
+    if (S && S.inv.lamp && rig.arms && rig.arms[0]) { const a = rig.arms[0]; a.arm.rotation.set(-1.35 - P.pitch * 0.9, 0, 0.12); a.elbow.rotation.set(-0.15, 0, 0); }
+    if (rig.lens) rig.lens.visible = G.flashOn;
+    CP.fx(rig, dt);
+  }
+
   // Laternen-Lichter (nur die nächsten bekommen ein echtes Licht)
   const LP = []; for (let i = 0; i < 6; i++) { const l = new T.PointLight('#ffd890', 0, 26, 2); F.scene.add(l); LP.push(l); }
   let lampT = 0;
@@ -46,8 +127,10 @@
   function updWeather(dt) {
     WX.t -= dt; if (WX.t <= 0) { WX.t = F.rand(40, 90); WX.target = Math.random() < 0.55 ? F.rand(0.4, 1) : 0; }
     WX.rain += (WX.target - WX.rain) * dt * 0.1;
-    rain.visible = WX.rain > 0.05; rain.material.opacity = WX.rain * 0.45;
-    if (rain.visible) { const a = rainG.attributes.position.array; for (let i = 0; i < RN; i++) { const j = i * 6; a[j + 1] -= dt * 24; a[j + 4] -= dt * 24; if (a[j + 1] < 0) { const x = F.rand(-30, 30), z = F.rand(-30, 30); a[j] = x; a[j + 2] = z; a[j + 3] = x + 0.05; a[j + 5] = z; a[j + 1] += 30; a[j + 4] = a[j + 1] + 0.7; } } rainG.attributes.position.needsUpdate = true; rain.position.set(P.x, 0, P.z); }
+    if (G.snow && WX.target < 0.35) WX.target = 0.6;
+    rain.visible = WX.rain > 0.05; rain.material.opacity = G.snow ? Math.min(0.9, WX.rain * 1.3) : WX.rain * 0.45; rain.material.color.set(G.snow ? '#ffffff' : '#7a8aa8');
+    const fs2 = G.snow ? 3.2 : 24, sl = G.snow ? 0.07 : 0.7;
+    if (rain.visible) { const a = rainG.attributes.position.array; for (let i = 0; i < RN; i++) { const j = i * 6; a[j + 1] -= dt * fs2; a[j + 4] = a[j + 1] + sl; if (G.snow) { a[j] += Math.sin(a[j + 1] * 0.7 + i) * dt * 0.6; a[j + 3] = a[j] + 0.05; } if (a[j + 1] < 0) { const x = F.rand(-30, 30), z = F.rand(-30, 30); a[j] = x; a[j + 2] = z; a[j + 3] = x + 0.05; a[j + 5] = z; a[j + 1] += 30; a[j + 4] = a[j + 1] + sl; } } rainG.attributes.position.needsUpdate = true; rain.position.set(P.x, 0, P.z); }
     WX.boltT -= dt;
     if (WX.boltT <= 0) { WX.boltT = F.rand(15, 45) / (0.3 + WX.rain); if (WX.rain > 0.4) { WX.bolt = 1; setTimeout(() => F.snd.thunder(0.8), 600 + Math.random() * 1500); } }
     WX.bolt = Math.max(0, WX.bolt - dt * 3);
@@ -128,12 +211,12 @@
     const k = it.kind;
     if (k === 'lampe') { S.inv.lamp = true; G.flashOn = true; toast('🔦 Taschenlampe! F = an/aus. Batterien nicht vergessen.'); }
     else if (k === 'batterie') { S.battery = Math.min(100, S.battery + 35); S.inv.bat = (S.inv.bat || 0) + 1; toast('🔋 Batterie +35%'); }
-    else if (k === 'sicherung') { const id = it.id.replace('fuse_', ''); S.fuses.push(id); toast(`⚡ Sicherung ${S.fuses.length}/5`); if (Math.random() < 0.7) setTimeout(() => { toast('📢 DANIEL: „Ich höre dich … finger weg von meinen Sicherungen!“', 3.5); F.snd.growl(0.6); A.daniel.state = 'search'; A.daniel.tx = P.x + F.rand(-30, 30); A.daniel.tz = P.z + F.rand(-30, 30); A.daniel.wait = 12; }, 1500); }
+    else if (k === 'sicherung') { const id = it.id.replace('fuse_', ''); S.fuses.push(id); G.addCoins(25); toast(`⚡ Sicherung ${S.fuses.length}/5 · +25 🪙`); if (Math.random() < 0.7) setTimeout(() => { toast('📢 DANIEL: „Ich höre dich … finger weg von meinen Sicherungen!“', 3.5); F.snd.growl(0.6); A.daniel.state = 'search'; A.daniel.tx = P.x + F.rand(-30, 30); A.daniel.tz = P.z + F.rand(-30, 30); A.daniel.wait = 12; }, 1500); }
     else if (k === 'schluessel') { S.inv.key = true; toast('🔑 Werkstatt-Schlüssel!'); }
     else if (k === 'karte') { S.inv.card = true; toast('💳 Daniels Schlüsselkarte! Jetzt RAUS hier – zum Haupttor!', 4); setTimeout(() => { F.snd.roar(1); toast('📢 DANIEL: „DAS IST MEINE KARTE!!!“', 3.5); const d = A.daniel; d.x = W.Dby.buero.x + 30; d.z = W.Dby.buero.z + 40; d.state = 'chase'; d.lx = P.x; d.lz = P.z; }, 2200); }
-    else if (k === 'medkit') { S.hp = Math.min(100, S.hp + 45); toast('🩹 +45 Gesundheit'); }
+    else if (k === 'medkit') { const h = G.owns('kekse') ? 70 : 45; S.hp = Math.min(100, S.hp + h); toast(G.owns('kekse') ? '🍪 Plätzchen-Verbandskasten: +70 Gesundheit' : '🩹 +45 Gesundheit'); }
     else if (k === 'plan') { S.mapRead = true; toast('🗺️ Parkplan! M = Karte'); }
-    else if (k === 'plush') { S.plush = (S.plush || 0) + 1; toast(`🧸 Daniel-Plüschtier ${S.plush}/11`); }
+    else if (k === 'plush') { S.plush = (S.plush || 0) + 1; G.addCoins(10); toast(`🧸 Daniel-Plüschtier ${S.plush}/11 · +10 🪙`); }
     save();
   };
   G.toggleHide = (h) => {
@@ -171,9 +254,9 @@
     const d = A.daniel; d.state = 'chase'; d.x = 0; d.z = 540; d.lx = P.x; d.lz = P.z; F.snd.roar(1);
   }
   function finish() {
-    G.over = true; F.playing = false; if (document.exitPointerLock) document.exitPointerLock();
+    G.over = true; F.playing = false; G.addCoins(250); if (document.exitPointerLock) document.exitPointerLock();
     const best = F.clamp(S.plush || 0, 0, 11);
-    $('endText').innerHTML = `Du bist aus Daniels Freizeitpark entkommen … vorerst.<br><br>⏱️ ${fmtT(S.time)} · 💀 ${S.deaths || 0} Tode · 🧸 ${best}/11 Plüschtiere · Modus ${DIFF[S.diff].name}`;
+    $('endText').innerHTML = `Du bist aus Daniels Freizeitpark entkommen … vorerst.<br><br>⏱️ ${fmtT(S.time)} · 💀 ${S.deaths || 0} Tode · 🧸 ${best}/11 Plüschtiere · Modus ${DIFF[S.diff].name}<br>🪙 +250 Münzen`;
     $('end').classList.remove('hidden'); $('hud').classList.add('hidden');
     try { localStorage.removeItem(SAVE_KEY); const bw = JSON.parse(localStorage.getItem('daniels-park-best') || '{}'); bw[S.diff] = Math.min(bw[S.diff] || 1e9, S.time); localStorage.setItem('daniels-park-best', JSON.stringify(bw)); } catch (e) { /* */ }
   }
@@ -257,7 +340,8 @@
     if (F.consume('KeyC') || F.consume('ControlLeft') || G._tC) { G._tC = false; P.crouch = !P.crouch; }
     if (F.consume('KeyM') || G._tM) { G._tM = false; if (!S.mapRead) toast('Du hast noch keinen Parkplan. Lies die Tafel am Zentralplatz!'); else $('map').classList.toggle('hidden'); }
     if (F.consume('Escape')) pause();
-    if (G.hidden) { P.x = G.hidden.x; P.z = G.hidden.z; G.noise = 0; S.stamina = Math.min(100, S.stamina + dt * 15); return; }
+    if (F.consume('KeyV') || G._tV) { G._tV = false; G.toggleView(); }
+    if (G.hidden) { G.mvSpd = 0; P.x = G.hidden.x; P.z = G.hidden.z; G.noise = 0; S.stamina = Math.min(100, S.stamina + dt * 15); return; }
     let mx = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + F.touchStick.x;
     let mz = (k.KeyS || k.ArrowDown ? 1 : 0) - (k.KeyW || k.ArrowUp ? 1 : 0) + F.touchStick.y;
     const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
@@ -265,6 +349,7 @@
     let run = (k.ShiftLeft || k.ShiftRight || G._tRun) && moving && !P.crouch && !G.tired;
     if (run) { S.stamina -= dt * 15; if (S.stamina <= 0) { S.stamina = 0; G.tired = true; } } else { S.stamina = Math.min(100, S.stamina + dt * (moving ? 8 : 13)); if (S.stamina > 30) G.tired = false; }
     const spd = P.crouch ? 1.8 : run ? 6.3 : 3.7;
+    G.mvSpd = moving ? spd : 0; G.running = run;
     const s = Math.sin(P.yaw), c = Math.cos(P.yaw);
     const vx = (mx * c + mz * s) * spd, vz = (-mx * s + mz * c) * spd;
     const o = { x: P.x + vx * dt, z: P.z + vz * dt };
@@ -316,9 +401,12 @@
       if (!G.dead) { updPlayer(dt); updInter(); }
       A.update(dt);
       // Taschenlampe
-      if (G.flashOn && S.inv.lamp) { S.battery = Math.max(0, S.battery - dt / 3.2); if (S.battery <= 0) { G.flashOn = false; toast('🔦 Batterie leer! Such Batterien.'); } }
+      if (G.flashOn && S.inv.lamp) { S.battery = Math.max(0, S.battery - dt / (EX.lamp === 'gold' ? 6.4 : 3.2)); if (S.battery <= 0) { G.flashOn = false; toast('🔦 Batterie leer! Such Batterien.'); } }
       const flick = S.battery < 15 ? (Math.sin(t * 30) + Math.sin(t * 7) > 0.6 ? 0.2 : 1) : 1;
-      flash.intensity = G.flashOn && !G.hidden ? 2.4 * flick : 0; torchM.visible = S.inv.lamp && !G.hidden;
+      flash.intensity = G.flashOn && !G.hidden ? (EX.lamp === 'gold' ? 3.2 : 2.4) * flick : 0; torchM.visible = S.inv.lamp && !G.hidden;
+      handG.visible = S.inv.lamp && !G.hidden && !G.tp && !G.dead; if (handG.lens) handG.lens.visible = G.flashOn;
+      handG.position.y = -0.3 + Math.sin((G.bob || 0) * Math.PI * 2) * 0.012; handG.position.x = 0.26 + Math.cos((G.bob || 0) * Math.PI) * 0.01;
+      { const lc = LAMPS[EX.lamp] || LAMPS['']; if (EX.lamp === 'xmas') flash.color.set(Math.floor(t * 1.2) % 2 ? '#ff5050' : '#60ff70'); else flash.color.set(lc.c); }
       // Lebensregeneration
       if (S.hp < 100 && !A.danger) S.hp = Math.min(100, S.hp + dt * 0.8);
       // Herzschlag bei Gefahr
@@ -337,12 +425,13 @@
         cam.position.set(P.x, F.lerp(1.6, 0.35, e), P.z); cam.rotation.set(F.lerp(P.pitch, 0.5, e), Math.atan2(P.x - k.x, P.z - k.z), F.lerp(0, 0.6, e));
       } else {
         const by = Math.sin((G.bob || 0) * Math.PI) * 0.05;
-        cam.position.set(P.x, P.y + (G.hidden ? 1.1 : P.crouch ? 1.0 : 1.62) + by, P.z);
-        cam.rotation.set(P.pitch, P.yaw, 0);
+        if (G.tp && !G.hidden) tpCamera(dt);
+        else { cam.position.set(P.x, P.y + (G.hidden ? 1.1 : P.crouch ? 1.0 : 1.62) + by, P.z); cam.rotation.set(P.pitch, P.yaw, 0); }
       }
-      updLamps(dt, t); updWeather(dt);
+      updLamps(dt, t); updWeather(dt); animRig(dt, t);
       musT += dt; F.musicBox(dt, W.Dby.platz.x + 30, W.Dby.platz.z - 22, W.power);
     } else {
+      handG.visible = false; if (rig) rig.root.visible = false;
       // Titelbild: langsamer Kameraflug um das Riesenrad / den Platz
       const a = t * 0.05;
       cam.position.set(Math.cos(a) * 60, 14 + Math.sin(t * 0.2) * 3, Math.sin(a) * 60 + 10); cam.lookAt(0, 8, 0);
@@ -358,7 +447,7 @@
   let diff = 1;
   function renderMenu() {
     const sv = load();
-    $('contBtn').classList.toggle('hidden', !sv);
+    $('contBtn').classList.toggle('hidden', !sv); $('coinsM').textContent = '🪙 ' + EX.coins; if (window.CP) $('charBtn').innerHTML = '👕 Charakter: <b>' + CP.skinName(CP.load(CHAR_KEY)) + '</b>';
     if (sv) $('contBtn').textContent = `▶ Fortsetzen (${DIFF[sv.diff].name}, ⚡${sv.fuses.length}/5)`;
     document.querySelectorAll('.dBtn').forEach((b) => b.classList.toggle('sel', +b.dataset.d === diff));
     try { const bw = JSON.parse(localStorage.getItem('daniels-park-best') || '{}'); const s = Object.keys(bw).map((k) => `${DIFF[k].name}: ${fmtT(bw[k])}`).join(' · '); $('best').textContent = s ? '🏆 Entkommen – ' + s : ''; } catch (e) { /* */ }
@@ -373,11 +462,23 @@
   $('mapClose').addEventListener('click', () => $('map').classList.add('hidden'));
   // Touch-Knöpfe
   const tb = (id, f) => { const e = $(id); if (!e) return; e.addEventListener('touchstart', (ev) => { ev.preventDefault(); ev.stopPropagation(); f(true); }, { passive: false }); e.addEventListener('touchend', (ev) => { ev.preventDefault(); f(false); }, { passive: false }); };
-  tb('tRun', (v) => { G._tRun = v; }); tb('tE', (v) => { if (v) G._tE = true; }); tb('tF', (v) => { if (v) G._tF = true; }); tb('tC', (v) => { if (v) G._tC = true; }); tb('tM', (v) => { if (v) G._tM = true; }); tb('tP', (v) => { if (v) pause(); });
+  tb('tRun', (v) => { G._tRun = v; }); tb('tE', (v) => { if (v) G._tE = true; }); tb('tF', (v) => { if (v) G._tF = true; }); tb('tC', (v) => { if (v) G._tC = true; }); tb('tM', (v) => { if (v) G._tM = true; }); tb('tP', (v) => { if (v) pause(); }); tb('tV', (v) => { if (v) G._tV = true; });
+  $('charBtn').addEventListener('click', () => { if (!window.CP) return; $('menu').classList.add('hidden'); CP.open({ key: CHAR_KEY, theme: 'horror', title: '👕 Charakter & Skins', onClose: () => { buildRig(); $('menu').classList.remove('hidden'); renderMenu(); } }); });
+  $('shopBtn').addEventListener('click', () => { renderShop(); $('shop').classList.remove('hidden'); $('menu').classList.add('hidden'); });
+  $('shopClose').addEventListener('click', () => { $('shop').classList.add('hidden'); $('menu').classList.remove('hidden'); renderMenu(); });
+  function renderShop() {
+    $('shopCoins').textContent = '🪙 ' + EX.coins; const g = $('shopList'); g.textContent = '';
+    for (const id in LAMPS) { const l = LAMPS[id]; const own = !id || G.owns(id) || (l.adv && G.owns(id)); if (l.adv && !own) continue; const b = document.createElement('button'); b.className = 'shopIt' + (EX.lamp === id ? ' sel' : '');
+      b.innerHTML = `<b style="color:${l.c}">${l.icon || '⚪'}</b>${l.name || 'Standard'}<small>${EX.lamp === id ? '✔ benutzt' : own ? 'benutzen' : '🪙 ' + l.price}</small>`;
+      b.onclick = () => { if (!own) { if (EX.coins < l.price) { F.snd.deny(); return; } EX.coins -= l.price; EX.owned.push(id); } EX.lamp = id; exSave(); F.snd.click(); renderShop(); }; g.appendChild(b); }
+    const n = ['xmas', 'gold', 'schnee', 'lichter', 'kekse', 'baum'].filter((x) => !G.owns(x)).length; const p = document.createElement('p'); p.className = 'sub'; p.style.gridColumn = '1/-1'; p.textContent = n ? `🎄 ${n} Extras gibt es nur im Adventskalender.` : '🎄 Alle Advents-Extras gesammelt!'; g.appendChild(p);
+  }
+  buildRig(); applyExtras();
   renderMenu();
   requestAnimationFrame(loop);
 
   // Debug/Test
+  G.rig = () => rig; G.tpCamera = tpCamera;
   G.startGame = startGame; G.newState = newState; G.powerOn = powerOn; G.curMis = curMis; G.escape = escape;
   Object.defineProperty(G, 'S', { get: () => S });
 })();

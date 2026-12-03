@@ -52,3 +52,24 @@ body.is-touch .desktop-only { display: none; }
   #mis { font-size: 12px; }
   #misBox { max-width: 55vw; }
 }
+
+/* ---- Look v2: Filmkorn, Vignette ---- */
+#grain { position: fixed; inset: 0; width: 100%; height: 100%; opacity: .07; mix-blend-mode: overlay; pointer-events: none; image-rendering: pixelated; z-index: 4; }
+#vign { position: fixed; inset: 0; pointer-events: none; z-index: 4; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
+.panel, #map { z-index: 10; }
+/* ---- Menü v2 ---- */
+#menu { background: linear-gradient(180deg, rgba(20,4,6,.82), rgba(8,2,4,.92)); border: 1px solid rgba(255,60,60,.25); box-shadow: 0 0 60px rgba(160,0,0,.35), 0 20px 80px rgba(0,0,0,.8); backdrop-filter: blur(3px); }
+#menu h1 { font-size: 52px; animation: flick 6s infinite; }
+@keyframes flick { 0%, 92%, 100% { opacity: 1; } 93% { opacity: .3; } 94% { opacity: 1; } 96% { opacity: .5; } 97% { opacity: 1; } }
+#mRow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px; }
+#mRow .big, #mRow button { font-size: 14px; padding: 11px 4px; margin-top: 6px; width: 100%; border: none; border-radius: 10px; color: #fff; font-weight: 800; cursor: pointer; }
+#mRow #charBtn { grid-column: 1 / -1; }
+#mRow #charBtn b { color: #ffd040; }
+#advSlot { display: contents; }
+#coinsM, #shopCoins { margin-top: 10px; display: inline-block; padding: 4px 14px; border-radius: 999px; background: rgba(255,208,64,.12); color: #ffd040; font-weight: 800; }
+#shopList { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
+.shopIt { padding: 10px 4px; border-radius: 10px; border: 2px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #ddd; font-weight: 700; cursor: pointer; font-size: 13px; }
+.shopIt b { display: block; font-size: 28px; }
+.shopIt small { display: block; color: #ffd040; margin-top: 3px; }
+.shopIt.sel { border-color: #e02020; background: rgba(224,32,32,.2); }
+#tBtns { grid-template-columns: repeat(2, 58px); }
