@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Daniels Freizeitpark</title>
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="misBox"><small>AUFGABE</small><div id="mis"></div></div>
+    <div id="comp"><div id="compMark">◆</div><div id="area"></div></div>
+    <div id="bars">
+      <div class="bw">❤️<div class="bar"><i id="hpB" style="background:#e03030"></i></div></div>
+      <div class="bw">🏃<div class="bar"><i id="stB" style="background:#e0c040"></i></div></div>
+      <div class="bw" id="btW">🔋<div class="bar"><i id="btB" style="background:#40c0ff"></i></div></div>
+    </div>
+    <div id="inv"></div>
+    <div id="cross"></div>
+    <div id="prompt" class="hidden"></div>
+    <div id="toast"></div>
+    <div id="vig"></div>
+    <div id="hideV" class="hidden"><span>Versteckt … (E = raus)</span></div>
+    <div id="joy"><div id="knob"></div></div>
+    <div id="tBtns">
+      <button id="tRun">🏃</button><button id="tE">E</button><button id="tF">🔦</button><button id="tC">🧎</button><button id="tM">🗺️</button><button id="tP">⏸</button>
+    </div>
+    <div id="map" class="hidden"><canvas id="mapC"></canvas><button id="mapClose">✕</button></div>
+  </div>
+
+  <div id="menu" class="panel">
+    <h1>DANIELS<br>FREIZEITPARK</h1>
+    <p class="sub">Nachts. Verlassen. Eingesperrt.<br>Daniel weiß, dass du hier bist – und er ist nicht allein.</p>
+    <div class="warn">⚠️ Horror-Spiel mit Jumpscares</div>
+    <div id="diffs"><button class="dBtn" data-d="0">Leicht</button><button class="dBtn" data-d="1">Normal</button><button class="dBtn" data-d="2">Albtraum</button></div>
+    <button id="contBtn" class="big hidden">▶ Fortsetzen</button>
+    <button id="newBtn" class="big alt">Neues Spiel</button>
+    <div id="best"></div>
+    <div class="help desktop-only"><b>WASD</b> laufen · <b>Shift</b> rennen · <b>C</b> ducken · <b>F</b> Taschenlampe · <b>E</b> benutzen/verstecken · <b>M</b> Karte · <b>Esc</b> Pause</div>
+    <div class="help touch-only">Links ziehen = laufen · rechts ziehen = umschauen · Knöpfe rechts</div>
+  </div>
+
+  <div id="pause" class="panel hidden">
+    <h2>Pause</h2>
+    <button id="resBtn" class="big">Weiter</button>
+    <button id="quitBtn" class="big alt">Speichern &amp; Hauptmenü</button>
+  </div>
+
+  <div id="death" class="panel hidden">
+    <h2>DU BIST TOT</h2>
+    <p id="deathName"></p>
+    <button id="respBtn" class="big">Weiter (letzter Stand)</button>
+  </div>
+
+  <div id="end" class="panel hidden">
+    <h2>ENTKOMMEN!</h2>
+    <p id="endText"></p>
+    <button id="endBtn" class="big">Hauptmenü</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/core.js?v=1"></script>
+  <script src="js/monsters.js?v=1"></script>
+  <script src="js/richmon.js?v=1"></script>
+  <script src="js/chars.js?v=1"></script>
+  <script src="js/world.js?v=1"></script>
+  <script src="js/ai.js?v=1"></script>
+  <script src="js/game.js?v=1"></script>
+</body>
+</html>

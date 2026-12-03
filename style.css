@@ -1,0 +1,54 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #eee; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#game { position: fixed; inset: 0; display: block; touch-action: none; }
+.hidden { display: none !important; }
+
+#misBox { position: fixed; top: 12px; left: 12px; max-width: min(420px, 60vw); padding: 8px 12px; background: rgba(10, 4, 4, .62); border-left: 3px solid #c02020; border-radius: 6px; pointer-events: none; }
+#misBox small { color: #e05050; font-weight: 800; letter-spacing: 2px; font-size: 10px; }
+#mis { font-size: 14px; font-weight: 600; line-height: 1.35; }
+#comp { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: min(360px, 50vw); height: 26px; background: rgba(0, 0, 0, .45); border-radius: 13px; pointer-events: none; }
+#compMark { position: absolute; top: 3px; transform: translateX(-50%); color: #ffd040; font-weight: 800; font-size: 13px; white-space: nowrap; text-shadow: 0 0 6px #000; }
+#area { position: absolute; top: 30px; left: 0; right: 0; text-align: center; font-size: 12px; letter-spacing: 2px; color: rgba(255, 255, 255, .6); text-transform: uppercase; }
+#bars { position: fixed; left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 5px; pointer-events: none; }
+.bw { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.bar { width: 150px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.bar i { display: block; height: 100%; }
+#inv { position: fixed; right: 14px; bottom: 14px; padding: 6px 10px; background: rgba(0, 0, 0, .5); border-radius: 8px; font-size: 18px; pointer-events: none; }
+#cross { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: rgba(255, 255, 255, .6); pointer-events: none; }
+#prompt { position: fixed; left: 50%; top: 58%; transform: translateX(-50%); padding: 7px 14px; background: rgba(0, 0, 0, .7); border: 1px solid rgba(255, 210, 80, .6); border-radius: 8px; color: #ffd860; font-weight: 700; font-size: 15px; pointer-events: none; white-space: nowrap; }
+#toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); max-width: 80vw; padding: 9px 16px; background: rgba(20, 0, 0, .78); border-radius: 8px; font-weight: 700; font-size: 15px; text-align: center; opacity: 0; transition: opacity .3s; pointer-events: none; }
+#toast.on { opacity: 1; }
+#vig { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 45%, rgba(160, 0, 0, .75) 100%); }
+#hideV { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0, 0, 0, .3) 10%, rgba(0, 0, 0, .96) 60%); display: flex; align-items: flex-end; justify-content: center; }
+#hideV span { margin-bottom: 18vh; color: #aaa; font-weight: 700; letter-spacing: 1px; }
+#joy { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(255, 255, 255, .1); border: 2px solid rgba(255, 255, 255, .3); display: none; pointer-events: none; }
+#knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255, 255, 255, .45); }
+#tBtns { display: none; position: fixed; right: 12px; bottom: 60px; grid-template-columns: repeat(2, 58px); gap: 8px; }
+body.is-touch #tBtns { display: grid; }
+body.is-touch #inv { bottom: auto; top: 60px; }
+#tBtns button { width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .45); color: #fff; font-size: 22px; font-weight: 800; touch-action: none; }
+#map { position: fixed; inset: 5vh 5vw; background: #000; border: 3px solid #5a1a1a; border-radius: 10px; overflow: hidden; }
+#mapC { width: 100%; height: 100%; display: block; }
+#mapClose { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border-radius: 50%; border: none; background: #5a1a1a; color: #fff; font-size: 18px; cursor: pointer; }
+
+.panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto; padding: 26px 22px; text-align: center; background: rgba(12, 4, 6, .9); border: 1px solid rgba(200, 40, 40, .35); border-radius: 14px; box-shadow: 0 20px 80px rgba(0, 0, 0, .8); }
+.panel h1 { margin: 0; font-size: 44px; line-height: 1; letter-spacing: 3px; font-family: Impact, "Arial Black", sans-serif; color: #e02020; text-shadow: 0 0 18px rgba(255, 0, 0, .6), 0 3px 0 #300; }
+.panel h2 { margin: 0 0 12px; font-family: Impact, "Arial Black", sans-serif; letter-spacing: 2px; color: #e02020; font-size: 34px; }
+.sub { color: rgba(255, 255, 255, .75); line-height: 1.5; font-size: 14px; }
+.warn { font-size: 12px; color: #ffb040; margin-bottom: 12px; }
+#diffs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.dBtn { padding: 9px 4px; border-radius: 8px; border: 2px solid rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .05); color: #ddd; font-weight: 800; cursor: pointer; }
+.dBtn.sel { border-color: #e02020; background: rgba(224, 32, 32, .25); color: #fff; }
+button.big { display: block; width: 100%; margin-top: 8px; padding: 13px; font-size: 18px; font-weight: 800; border: none; border-radius: 10px; background: linear-gradient(90deg, #a01010, #e03030); color: #fff; cursor: pointer; }
+button.big.alt { background: rgba(255, 255, 255, .1); }
+#best { margin-top: 10px; font-size: 13px; color: #ffd040; }
+.help { margin-top: 14px; font-size: 12px; color: rgba(255, 255, 255, .55); line-height: 1.6; }
+.touch-only { display: none; }
+body.is-touch .touch-only { display: block; }
+body.is-touch .desktop-only { display: none; }
+@media (max-width: 600px) {
+  .panel h1 { font-size: 34px; }
+  .bar { width: 100px; }
+  #mis { font-size: 12px; }
+  #misBox { max-width: 55vw; }
+}
