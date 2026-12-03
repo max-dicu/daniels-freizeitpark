@@ -282,9 +282,6 @@
   // ---- 1 Haupteingang ----
   (() => {
     const d = W.Dby.tor, g = d.g;
-    for (const s of [-1, 1]) { at(d, g, BOX, F.mat('#5a1a1a'), s * 9, 7, 600, 2.4, 14, 2.4); at(d, g, CONE, F.mat('#8a2020'), s * 9, 15.5, 600, 2.2, 3, 2.2); W.colBox(s * 9, 600, 2.6, 2.6, 14); }
-    at(d, g, BOX, F.mat('#3a1010'), 0, 13, 600, 20, 2.4, 1.2);
-    const sg = F.sign(g, 'DANIELS FREIZEITPARK', 0, 13, 0.65, 18, 2, '#ff3030', null, 0, true); sg.position.z = 600 - d.z + 0.65; W.mainSign = sg;
     // Kassenhäuschen (darin die Taschenlampe)
     for (const s of [-1, 1]) {
       const b = building(d, s * 16, 590, 5, 4, 3.2, 'holz', 'N', { name: 'Kassenhäuschen', floor: 'holz' });
@@ -292,15 +289,7 @@
       F.sign(g, 'TICKETS', s * 16 - d.x, 3.6, 587.95 - d.z, 3, 0.6, '#ffd040', '#2a1a10', Math.PI);
       void b;
     }
-    // Drehkreuze
-    for (let i = -3; i <= 3; i++) { if (i === 0) continue; at(d, g, CYL, F.mat('#888'), i * 1.6, 0.5, 603, 0.12, 1, 0.12); }
-    // das große Tor (verschlossen bis zum Ende)
-    const gate = at(d, g, BOX, new T.MeshLambertMaterial({ map: F.tex('gate', 64, 64, (gg) => { gg.clearRect(0, 0, 64, 64); gg.fillStyle = '#2a2a30'; for (let x = 0; x < 64; x += 8) gg.fillRect(x, 0, 3, 64); gg.fillRect(0, 4, 64, 4); gg.fillRect(0, 56, 64, 4); }, 4, 1), transparent: true, alphaTest: 0.4, side: T.DoubleSide }), 0, 3, 610, 15.6, 6, 0.2);
-    W.gate = { mesh: gate, col: W.addCol(-7.9, 609.7, 7.9, 610.3, 6, 'gate'), open: false };
     W.addCol(-14, 700, 14, 702, 4);
-    // Parkplatz dahinter (sichtbar durchs Tor)
-    at(d, g, BOX, F.mat('#222226'), 0, 0.02, 660, 60, 0.04, 70);
-    for (let i = 0; i < 5; i++) at(d, g, BOX, F.mat(['#5a2020', '#20304a', '#3a3a3a'][i % 3]), -20 + i * 9, 0.8, 668, 2, 1.4, 4.2);
     // Mülltonnen-Verstecke
     hideSpot(g, -24, 575, 0, 'tonne'); hideSpot(g, 24, 575, 0, 'tonne');
     d.spawn = { x: 0, z: 585 };

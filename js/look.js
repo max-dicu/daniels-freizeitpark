@@ -64,6 +64,7 @@
     for (const p of W.paths) { g.lineWidth = 12 * sc; g.beginPath(); g.moveTo(X(p.ax), Z(p.az)); g.lineTo(X(p.bx), Z(p.bz)); g.stroke(); }
     g.lineWidth = 16 * sc; g.beginPath(); g.arc(X(0), Z(0), 420.5 * sc, 0, 7); g.stroke();
     g.beginPath(); g.arc(X(0), Z(0), 72 * sc, 0, 7); g.fill();
+    for (const r of W.noGrass || []) g.fillRect(X(r[0]), Z(r[1]), (r[2] - r[0]) * sc, (r[3] - r[1]) * sc);
     for (const r of W.interiors) g.fillRect(X(r.x0 - 1.5), Z(r.z0 - 1.5), (r.x1 - r.x0 + 3) * sc, (r.z1 - r.z0 + 3) * sc);
     for (const c of W.cols) if (c.tag !== 'tree' && c.tag !== 'low' && (c.x1 - c.x0) * (c.z1 - c.z0) < 2500) g.fillRect(X(c.x0 - 0.4), Z(c.z0 - 0.4), (c.x1 - c.x0 + 0.8) * sc, (c.z1 - c.z0 + 0.8) * sc);
     for (const id of ['wasser', 'kirmes', 'zirkus', 'scooter', 'tor', 'buero', 'technik']) { const d = W.Dby[id]; g.beginPath(); g.arc(X(d.x), Z(d.z), d.r * (id === 'wasser' ? 0.8 : 0.55) * sc, 0, 7); g.fill(); }

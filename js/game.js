@@ -151,7 +151,7 @@
     for (const k of ['rad', 'wasser', 'geist', 'zirkus', 'spiegel']) { const f = W.fuseSpots[k]; W.item('sicherung', f.x, f.y, f.z, { id: 'fuse_' + k }); }
     W.item('karte', W.cardSpot.x, W.cardSpot.y, W.cardSpot.z, { id: 'karte', label: 'E: Daniels Schlüsselkarte nehmen' });
     // Batterien + Verbandskästen + Plüschtiere
-    const spots = (n, kind, pre) => { for (let i = 0; i < n; i++) { const d = W.D[Math.floor(rnd() * W.D.length)]; let p = null; for (let k = 0; k < 30 && !p; k++) { const a = rnd() * 6.283, r = 6 + rnd() * d.r * 0.8, x = d.x + Math.cos(a) * r, z = d.z + Math.sin(a) * r, o = { x, z }; W.push(o, 0.6); if (Math.hypot(o.x - x, o.z - z) < 0.01) p = o; } if (p) W.item(kind, p.x, 0.05, p.z, { id: pre + i }); } };
+    const spots = (n, kind, pre) => { for (let i = 0; i < n; i++) { const d = W.D[Math.floor(rnd() * W.D.length)]; let p = null; for (let k = 0; k < 30 && !p; k++) { const a = rnd() * 6.283, r = 6 + rnd() * d.r * 0.8, x = d.x + Math.cos(a) * r, z = d.z + Math.sin(a) * r, o = { x, z }; W.push(o, 0.6); if (Math.hypot(o.x - x, o.z - z) < 0.01 && z < 603) p = o; } if (p) W.item(kind, p.x, 0.05, p.z, { id: pre + i }); } };
     spots(26, 'batterie', 'bat'); spots(9, 'medkit', 'med'); spots(10, 'plush', 'plush');
     W.item('plush', W.labyCenter.x, 0.05, W.labyCenter.z, { id: 'plush_laby' });
     for (const it of W.pick) if (S.taken.includes(it.id)) { it.taken = true; it.g.visible = false; }
@@ -247,7 +247,7 @@
     save(); lockPointer();
   }
   function escape() {
-    W.gate.open = true; W.gate.col.on = false; W.gate.mesh.visible = false; F.snd.door(); F.snd.power();
+    W.gate.open = true; W.gate.col.on = false; F.snd.door(); F.snd.power();
     S.won = true; S.time = Math.round(S.time);
     G.ending = 0;
     toast('🚪 DAS TOR IST OFFEN! LAUF!', 3);
@@ -277,7 +277,7 @@
     if (W.codeBoard.mesh) { W.codeBoard.mesh.parent.remove(W.codeBoard.mesh); W.codeBoard.mesh = null; }
     W.officeDoor.open = false; W.officeDoor.col.on = true; W.officeDoor.mesh.visible = true;
     W.shopDoor.open = false; W.shopDoor.col.on = true; W.shopDoor.mesh.visible = true;
-    W.gate.open = false; W.gate.col.on = true; W.gate.mesh.visible = true;
+    W.gate.open = false; W.gate.col.on = true; W.gate.k = 0;
     if (S.officeOpen) W.openDoor(W.officeDoor); if (S.shopOpen) W.openDoor(W.shopDoor);
     placeItems();
     A.spawn(S.diff);

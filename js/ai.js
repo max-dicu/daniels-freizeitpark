@@ -67,7 +67,7 @@
       let x, z;
       if (inside) { const it = W.interiors.find((r) => r.d === d && (r.x1 - r.x0) > 12); if (it) { x = F.rand(it.x0 + 2, it.x1 - 2); z = F.rand(it.z0 + 2, it.z1 - 2); if (it.round && Math.hypot(x - d.x, z - d.z) > it.round - 3) continue; } }
       if (x === undefined) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * d.r; x = d.x + Math.cos(a) * r; z = d.z + Math.sin(a) * r; }
-      const o = { x, z }; W.push(o, 0.6);
+      if (z > 603) continue; const o = { x, z }; W.push(o, 0.6);
       if (Math.hypot(o.x - x, o.z - z) < 0.01) return { x, z };
     }
     return { x: d.x, z: d.z };
