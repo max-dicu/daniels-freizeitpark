@@ -58,17 +58,19 @@
     { id: 'platz', name: 'Zentralplatz', x: 0, z: 0, r: 75 },
     { id: 'geist', name: 'Geisterbahn', x: 420, z: 0, r: 70 },
     { id: 'kirmes', name: 'Jahrmarkt', x: 364, z: 210, r: 75 },
-    { id: 'scooter', name: 'Autoscooter-Halle', x: 210, z: 364, r: 60 },
+    { id: 'scooter', name: 'Autoscooter-Halle', x: -364, z: -210, r: 60 },
     { id: 'zirkus', name: 'Zirkuszelt', x: -210, z: 364, r: 70 },
     { id: 'wasser', name: 'Wasserpark', x: -364, z: 210, r: 85 },
-    { id: 'turm', name: 'Freefall-Turm', x: -420, z: 0, r: 55 },
-    { id: 'rad', name: 'Riesenrad-Hügel', x: -364, z: -210, r: 70 },
-    { id: 'spiegel', name: 'Spiegelkabinett', x: -210, z: -364, r: 55 },
+    { id: 'turm', name: 'Freefall-Turm', x: -210, z: -364, r: 55 },
+    { id: 'rad', name: 'Riesenrad-Hügel', x: 210, z: 364, r: 70 },
+    { id: 'spiegel', name: 'Spiegelkabinett', x: -420, z: 0, r: 55 },
     { id: 'laby', name: 'Heckenlabyrinth', x: 210, z: -364, r: 70 },
     { id: 'bahn', name: 'Donnerbahn', x: 380, z: -230, r: 95 },
-    { id: 'buero', name: 'Daniels Büro', x: 0, z: -600, r: 55 },
+    { id: 'buero', name: 'Daniels Büro', x: -560, z: 520, r: 55 },
     { id: 'technik', name: 'Werkstatt & Generator', x: 560, z: 520, r: 50 },
   ];
+  // freie Flächen für Deko (deco.js) – dort wachsen keine Bäume
+  W.decoAreas = [{ x: 0, z: -600, r: 17 }, { x: -300, z: 576, r: 8 }, { x: -18, z: -586, r: 3 }, { x: 18, z: -586, r: 3 }, { x: -420, z: 566, r: 3 }];
   W.D = D; W.Dby = {}; D.forEach((d) => (W.Dby[d.id] = d));
   W.districtAt = (x, z) => { let best = null, bd = 1e9; for (const d of D) { const dd = Math.hypot(x - d.x, z - d.z); if (dd < d.r * 1.25 && dd < bd) { bd = dd; best = d; } } return best; };
   // pro Bereich eine Gruppe (für Sichtbarkeit nach Entfernung)
@@ -113,10 +115,11 @@
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.025; scene.add(ring);
   for (const d of D) if (d.id !== 'platz') {
     if (d.id === 'tor') path(0, 420, 0, 590, 14);
-    else if (d.id === 'buero') path(0, -420, 0, -570, 9);
+    else if (d.id === 'buero') path(-30, 588, -556, 545, 9);
     else if (d.id === 'technik') path(364, 210, 540, 500, 8);
     else { const a = Math.atan2(d.z, d.x); path(Math.cos(a) * 60, Math.sin(a) * 60, Math.cos(a) * 415, Math.sin(a) * 415, 8); }
   }
+  path(0, -420, 0, -586, 9); // zu den Teetassen (Deko im Norden)
   // Platz-Pflaster
   const plaza = new T.Mesh(new T.CircleGeometry(70, 48), new T.MeshLambertMaterial({ map: (() => { const t = tileT.clone(); t.needsUpdate = true; t.repeat.set(14, 14); return t; })() }));
   plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.04; scene.add(plaza);
@@ -132,6 +135,7 @@
   const clear = (x, z, pad) => {
     if (Math.abs(x) > HALF - 8 || Math.abs(z) > HALF - 8) return false;
     for (const d of D) if (Math.hypot(x - d.x, z - d.z) < d.r + pad) return false;
+    for (const a of W.decoAreas) if (Math.hypot(x - a.x, z - a.z) < a.r + pad) return false;
     const rr = Math.hypot(x, z); if (Math.abs(rr - 420) < 12 + pad) return false;
     for (const p of W.paths) { const dx = p.bx - p.ax, dz = p.bz - p.az, l2 = dx * dx + dz * dz; const t = F.clamp(((x - p.ax) * dx + (z - p.az) * dz) / l2, 0, 1); if (Math.hypot(x - p.ax - dx * t, z - p.az - dz * t) < 8 + pad) return false; }
     return true;
@@ -612,6 +616,8 @@
     const slots = []; for (let i = 0; i < 5; i++) { const sl = m(gen, BOX, F.basic('#200808'), 0.6 + i * 0.32, 1.6, 1.34, 0.2, 0.5, 0.02); slots.push(sl); }
     const lever = grp(gen, -0.8, 1.6, 1.4); m(lever, BOX, F.mat('#c02020'), 0, 0.3, 0, 0.12, 0.6, 0.12); lever.rotation.x = 0.6;
     W.gen = { g: gen, slots, lever, x: d.x, z: d.z + 3 };
+    W.codeBoard = { par: g, x: 7, y: 3.4, z: -8.2, ry: Math.PI };
+    m(g, BOX, F.mat('#222'), 7, 3.4, -8.08, 4.3, 1.5, 0.12);
     W.colBox(d.x, d.z + 3, 5.2, 2.8, 2.6);
     // Werkbänke, Kabel, Ölfässer
     for (let i = 0; i < 3; i++) { m(g, BOX, F.mat('#5a4030'), -8 + i * 8, 0.9, -5.5, 4, 0.1, 1.6); W.colBox(d.x - 8 + i * 8, d.z - 5.5, 4, 1.6, 1, 'low'); }
@@ -622,7 +628,9 @@
 
   // ---------- Animation der Fahrgeschäfte ----------
   const _v = new T.Vector3(), _v2 = new T.Vector3();
+  W.upd = W.upd || [];
   W.update = (dt, t) => {
+    for (const u of W.upd) u(dt, t);
     const pw = W.power;
     if (W.carousel) { W.carousel.rot.rotation.y += dt * (pw ? 0.6 : 0.03); W.carousel.rot.children.forEach((h) => { h.position.y = 1.6 + (pw ? Math.sin(t * 2 + h.userData.ph) * 0.5 : 0); }); }
     if (W.wheel) { W.wheel.wheel.rotation.z += dt * (pw ? 0.08 : 0.006); for (const c of W.wheel.cabins) c.rotation.z = -W.wheel.wheel.rotation.z; }

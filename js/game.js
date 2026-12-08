@@ -146,7 +146,7 @@
     W.inter = W.inter.filter((o) => !o.item);
     const rnd = F.srng(S.seed);
     W.item('lampe', 16, 1.2, 588.6, { id: 'lampe' });
-    W.item('plan', -14, 1.0, 19.5, { id: 'plan', label: 'E: Parkplan nehmen' });
+    W.item('plan', 14.6, 1.2, 588.6, { id: 'plan', label: 'E: Parkplan nehmen' });
     const lb = W.losbude; W.item('schluessel', lb.x, 1.1, lb.z + (lb.row > 0 ? -0.2 : 0.2), { id: 'schluessel' });
     for (const k of ['rad', 'wasser', 'geist', 'zirkus', 'spiegel']) { const f = W.fuseSpots[k]; W.item('sicherung', f.x, f.y, f.z, { id: 'fuse_' + k }); }
     W.item('karte', W.cardSpot.x, W.cardSpot.y, W.cardSpot.z, { id: 'karte', label: 'E: Daniels Schlüsselkarte nehmen' });
@@ -162,7 +162,7 @@
     if (S.fuses.length < 5) { F.snd.deny(); toast(`Es fehlen noch ${5 - S.fuses.length} Sicherungen.`); return; }
     powerOn(true);
   } });
-  W.addInter({ x: W.codeBoard.par.position.x + W.codeBoard.x, z: W.codeBoard.par.position.z + W.codeBoard.z + 1, y: 3, r: 4, label: () => (W.power ? 'E: Code ablesen' : 'Anzeigetafel (kein Strom)'), can: () => !S.codeRead, act: () => { if (!W.power) { F.snd.deny(); toast('Die Tafel ist dunkel. Erst den Strom einschalten!'); return; } S.codeRead = true; toast(`🔢 Code: ${S.code} – für Daniels Büro`); save(); } });
+  W.addInter({ x: W.codeBoard.par.position.x + W.codeBoard.x, z: W.codeBoard.par.position.z + W.codeBoard.z + (W.codeBoard.ry ? -1.5 : 1), y: 3, r: 4.5, label: () => (W.power ? 'E: Code ablesen' : 'Anzeigetafel (kein Strom)'), can: () => !S.codeRead, act: () => { if (!W.power) { F.snd.deny(); toast('Die Tafel ist dunkel. Erst den Strom einschalten!'); return; } S.codeRead = true; toast(`🔢 Code: ${S.code} – für Daniels Büro`); save(); } });
   W.addInter({ x: W.officeDoor.x, z: W.officeDoor.z + 0.8, y: 1.4, r: 2.6, label: () => 'E: Code eingeben', can: () => !W.officeDoor.open, act: () => {
     if (!S.codeRead) { F.snd.deny(); toast('🔒 Zahlenschloss. Der Code steht irgendwo im Park …'); return; }
     W.openDoor(W.officeDoor); S.officeOpen = true; F.snd.click(); toast('🔓 Daniels Büro ist offen'); save();
@@ -181,7 +181,7 @@
     W.setPower(true); S.power = true;
     W.gen.slots.forEach((s) => s.material = F.basic('#40c0ff'));
     W.gen.lever.rotation.x = -0.6;
-    if (!W.codeBoard.mesh) { W.codeBoard.mesh = F.sign(W.codeBoard.par, 'CODE ' + S.code, W.codeBoard.x, W.codeBoard.y, W.codeBoard.z + 0.3, 4, 1.2, '#40ff60', '#000', 0, true); }
+    if (!W.codeBoard.mesh) { W.codeBoard.mesh = F.sign(W.codeBoard.par, 'CODE ' + S.code, W.codeBoard.x, W.codeBoard.y, W.codeBoard.z + (W.codeBoard.ry ? -0.3 : 0.3), 4, 1.2, '#40ff60', '#000', W.codeBoard.ry || 0, true); }
     if (fresh) {
       F.snd.power(); toast('⚡ STROM IST AN! Der Park erwacht …', 3.5);
       setTimeout(() => { F.snd.roar(0.9); toast('📢 DANIEL: „WER HAT MEINEN PARK EINGESCHALTET?!“', 4); }, 3000);
@@ -192,11 +192,11 @@
   // ---------- Missionen ----------
   const MIS = [
     { t: () => 'Finde eine Taschenlampe (Kassenhäuschen am Eingang)', ok: () => S.inv.lamp, at: () => ({ x: 16, z: 588 }) },
-    { t: () => 'Lies den Parkplan am Zentralplatz', ok: () => S.mapRead, at: () => W.boardSpot },
+    { t: () => 'Nimm den Parkplan (Kassenhäuschen am Eingang)', ok: () => S.mapRead, at: () => ({ x: 14.6, z: 588 }) },
     { t: () => 'Finde den Werkstatt-Schlüssel (Jahrmarkt, Losbude)', ok: () => S.inv.key, at: () => W.losbude },
-    { t: () => `Sammle die Sicherungen: ${S.fuses.length}/5 (Riesenrad, Wasserpark, Geisterbahn, Zirkus, Spiegelkabinett)`, ok: () => S.fuses.length >= 5, at: () => nearestFuse() },
+    { t: () => `Sammle die Sicherungen: ${S.fuses.length}/5 (Riesenrad, Zirkus, Wasserpark, Spiegelkabinett, Geisterbahn)`, ok: () => S.fuses.length >= 5, at: () => nearestFuse() },
     { t: () => 'Starte den Generator in der Werkstatt', ok: () => S.power, at: () => ({ x: W.gen.x, z: W.gen.z }) },
-    { t: () => 'Lies den Code an der Donnerbahn-Station', ok: () => S.codeRead, at: () => ({ x: W.codeBoard.par.position.x + W.codeBoard.x, z: W.codeBoard.par.position.z + W.codeBoard.z + 2 }) },
+    { t: () => 'Lies den Code an der Tafel der Werkstatt', ok: () => S.codeRead, at: () => ({ x: W.codeBoard.par.position.x + W.codeBoard.x, z: W.codeBoard.par.position.z + W.codeBoard.z + (W.codeBoard.ry ? -3 : 2) }) },
     { t: () => 'Öffne Daniels Büro und hol die Schlüsselkarte', ok: () => S.inv.card, at: () => W.cardSpot },
     { t: () => 'FLIEH DURCHS HAUPTTOR!', ok: () => false, at: () => ({ x: 0, z: 605 }) },
   ];
@@ -240,10 +240,10 @@
   function respawn() {
     $('death').classList.add('hidden');
     G.dead = false; S.hp = 70; G.hidden = null; $('hideV').classList.add('hidden');
-    // zurück zum Zentralplatz (oder Eingang ganz am Anfang)
-    const sp = S.inv.lamp ? { x: 6, z: 24 } : W.Dby.tor.spawn; P.x = sp.x; P.z = sp.z; P.y = 0;
+    // zurück zum Eingang
+    const sp = W.Dby.tor.spawn; P.x = sp.x; P.z = sp.z; P.y = 0;
     for (const mo of A.list) { if (Math.hypot(mo.x - P.x, mo.z - P.z) < 60) { const p = A.randomPoint(mo.home, mo.def.inside); mo.x = p.x; mo.z = p.z; } mo.state = 'patrol'; mo.cd = 4; }
-    const dn = A.daniel; if (Math.hypot(dn.x - P.x, dn.z - P.z) < 120) { dn.x = W.Dby.buero.x; dn.z = W.Dby.buero.z + 30; }
+    const dn = A.daniel; if (Math.hypot(dn.x - P.x, dn.z - P.z) < 120) { dn.x = W.Dby.platz.x; dn.z = W.Dby.platz.z + 30; }
     save(); lockPointer();
   }
   function escape() {
@@ -338,7 +338,7 @@
     P.yaw -= inp.look.dx * sens; P.pitch = F.clamp(P.pitch - inp.look.dy * sens, -1.35, 1.35); inp.look.dx = inp.look.dy = 0;
     if (F.consume('KeyF') || G._tF) { G._tF = false; if (S.inv.lamp && S.battery > 0) { G.flashOn = !G.flashOn; F.snd.click(); } }
     if (F.consume('KeyC') || F.consume('ControlLeft') || G._tC) { G._tC = false; P.crouch = !P.crouch; }
-    if (F.consume('KeyM') || G._tM) { G._tM = false; if (!S.mapRead) toast('Du hast noch keinen Parkplan. Lies die Tafel am Zentralplatz!'); else $('map').classList.toggle('hidden'); }
+    if (F.consume('KeyM') || G._tM) { G._tM = false; if (!S.mapRead) toast('Du hast noch keinen Parkplan. Er liegt im Kassenhäuschen am Eingang!'); else $('map').classList.toggle('hidden'); }
     if (F.consume('Escape')) pause();
     if (F.consume('KeyV') || G._tV) { G._tV = false; G.toggleView(); }
     if (G.hidden) { G.mvSpd = 0; P.x = G.hidden.x; P.z = G.hidden.z; G.noise = 0; S.stamina = Math.min(100, S.stamina + dt * 15); return; }
@@ -397,7 +397,7 @@
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const t = now / 1000;
     if (F.playing && S) {
-      S.time += dt;
+      S.time += dt; G.playT = S.time;
       if (!G.dead) { updPlayer(dt); updInter(); }
       A.update(dt);
       // Taschenlampe

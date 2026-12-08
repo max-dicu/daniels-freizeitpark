@@ -20,10 +20,10 @@
     { kind: 'nina', name: 'Nina', home: 'bahn', h: 1.75, walk: 1.8, chase: 4.4, dmg: 25, reach: 1.5, sight: 24, hear: 1.1, r: 0.4, rich: true },
     { kind: 'stelzer', name: 'Der Stelzer', home: 'turm', h: 7.5, walk: 1.6, chase: 4.5, dmg: 40, reach: 3, sight: 40, hear: 0.8, r: 0.6 },
     { kind: 'grimmel', name: 'Grimmel', home: 'technik', h: 1.5, walk: 2.4, chase: 4.6, dmg: 20, reach: 1.2, sight: 20, hear: 1.2, r: 0.4 },
-    { kind: 'kapitaen', name: 'Der Schildkapitän', home: 'buero', h: 2.3, walk: 1.7, chase: 4.4, dmg: 30, reach: 1.6, sight: 26, hear: 1, r: 0.5, rich: true },
+    { kind: 'kapitaen', name: 'Der Schildkapitän', home: 'bahn', h: 2.3, walk: 1.7, chase: 4.4, dmg: 30, reach: 1.6, sight: 26, hear: 1, r: 0.5, rich: true },
     { kind: 'doll', name: 'Die Puppe', home: 'kirmes', h: 1.2, walk: 1.2, chase: 4.6, dmg: 20, reach: 1.1, sight: 16, hear: 1.3, r: 0.3, rich: true },
-    { kind: 'masik', name: 'Masik', home: 'platz', h: 0.9, walk: 2.6, chase: 5.2, dmg: 15, reach: 1, sight: 18, hear: 1.2, r: 0.4, rich: true },
-    { kind: 'masik', name: 'Masik', home: 'tor', h: 0.9, walk: 2.6, chase: 5.2, dmg: 15, reach: 1, sight: 18, hear: 1.2, r: 0.4, rich: true },
+    { kind: 'masik', name: 'Masik', home: 'platz', h: 0.9, walk: 2.6, chase: 5.2, dmg: 15, reach: 1, sight: 18, hear: 1.2, r: 0.4, rich: true, delay: 240 },
+    { kind: 'masik', name: 'Masik', home: 'geist', h: 0.9, walk: 2.6, chase: 5.2, dmg: 15, reach: 1, sight: 18, hear: 1.2, r: 0.4, rich: true, delay: 420 },
     { kind: 'walross', name: 'Riesen-Walross', home: 'platz', h: 3.2, walk: 1.2, chase: 3.4, dmg: 40, reach: 2.6, sight: 22, hear: 1, r: 1.8 },
   ];
   A.DEFS = DEFS;
@@ -51,7 +51,7 @@
     DEFS.forEach((def, i) => {
       const { model, anim } = build(def);
       const root = new T.Group(); root.add(model); F.scene.add(root);
-      const home = def.home ? W.Dby[def.home] : W.Dby.buero;
+      const home = def.home ? W.Dby[def.home] : W.Dby.platz;
       let x = home.x, z = home.z;
       const p = A.randomPoint(home, def.inside);
       x = p.x; z = p.z;
@@ -80,6 +80,8 @@
     let danger = 0, nearest = 1e9;
     for (const mo of A.list) {
       const def = mo.def;
+      // Masik taucht erst nach ein paar Minuten auf (nicht direkt am Anfang)
+      if (def.delay && (g.playT || 0) < def.delay) { mo.root.visible = false; continue; }
       const dx = P.x - mo.x, dz = P.z - mo.z, d = Math.hypot(dx, dz);
       nearest = Math.min(nearest, d);
       mo.cd -= dt; mo.growlT -= dt;
